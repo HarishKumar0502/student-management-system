@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Management</title>
+    <meta charset="UTF-8" />
+    <style>
+        body {
+            font-family: Arial;
+            background: #f4f6f9;
+            padding: 40px;
+        }
+
+        h2 {
+            color: #333;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            width: 600px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        input {
+            padding: 8px;
+            margin: 5px;
+            width: 45%;
+        }
+
+        button {
+            padding: 8px 12px;
+            margin: 5px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .btn-primary { background: #007bff; color: white; }
+        .btn-danger { background: #dc3545; color: white; }
+        .btn-warning { background: #ffc107; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 10px;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #007bff;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+<h2>Student Management System</h2>
+
+<div class="card">
+    <input type="number" id="id" placeholder="ID">
+    <input type="text" id="name" placeholder="Name"><br>
+    <input type="text" id="parent" placeholder="Parent Name">
+    <input type="text" id="parent_no" placeholder="Parent Number"><br>
+
+    <button class="btn-primary" onclick="addStudent()">Add</button>
+    <button class="btn-warning" onclick="updateStudent()">Update</button>
+</div>
+
+<div class="card">
+    <button class="btn-primary" onclick="loadStudents()">Load Students</button>
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Parent</th>
+                <th>Parent No</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody id="studentTable"></tbody>
+    </table>
+</div>
+
+<script>
+
+const API = "http://127.0.0.1:8000/students";
+
+function addStudent() {
+
+    const data = {
+        id: parseInt(document.getElementById("id").value),
+        name: document.getElementById("name").value,
+        parent: document.getElementById("parent").value,
+        parent_no: document.getElementById("parent_no").value
+    };
+
+    fetch(API, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+    })
+    .then(res => res.json())
+    .then(() => {
+        alert("Student Added");
+        loadStudents();
+    });
+}
+
+function loadStudents() {
+    fetch(API)
+    .then(res => res.json())
+    .then(data => {
+        const table = document.getElementById("studentTable");
+        table.innerHTML = "";
+
+        data.forEach(stu => {
+            table.innerHTML += `
+                <tr>
+                    <td>${stu.id}</td>
+                    <td>${stu.name}</td>
+                    <td>${stu.parent}</td>
+                    <td>${stu.parent_no}</td>
+                    <td>
+                        <button class="btn-warning" onclick="fillForm(${stu.id}, '${stu.name}', '${stu.parent}', '${stu.parent_no}')">Edit</button>
+                        <button class="btn-danger" onclick="deleteStudent(${stu.id})">Delete</button>
+                    </td>
+                </tr>
+            `;
+        });
+    });
+}
+
+function deleteStudent(id) {
+    fetch(`${API}/${id}`, {
+        method: "DELETE"
+    })
+    .then(res => res.json())
+    .then(() => {
+        alert("Deleted");
+        loadStudents();
+    });
+}
+
+function updateStudent() {
+
+    const id = document.getElementById("id").value;
+
+    const data = {
+        id:id,
+        name: document.getElementById("name").value,
+        parent: document.getElementById("parent").value,
+        parent_no: document.getElementById("parent_no").value
+    };
+
+    fetch(`${API}/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+    })
+    .then(res => res.json())
+    .then(() => {
+        alert("Updated");
+        loadStudents();
+    });
+}
+
+function fillForm(id, name, parent, parent_no) {
+    document.getElementById("id").value = id;
+    document.getElementById("name").value = name;
+    document.getElementById("parent").value = parent;
+    document.getElementById("parent_no").value = parent_no;
+}
+
+</script>
+
+</body>
+</html>
